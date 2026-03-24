@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veille · Microservice IA (Python 3 + FastAPI + PyMySQL)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f8fafc;
+            color: #0b1f33;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 2rem 2rem;
+        }
+
+        /* header / hero */
+        .hero {
+            background: linear-gradient(135deg, #0b1f33 0%, #1e3b5c 100%);
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 0 0 3rem 3rem;
+            box-shadow: 0 25px 35px -12px rgba(0, 30, 60, 0.4);
+            margin-bottom: 2.5rem;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+            background: linear-gradient(120deg, #fff, #d9ecff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero .sub {
+            font-size: 1.5rem;
+            font-weight: 300;
+            border-left: 5px solid #3b98b0;
+            padding-left: 1.5rem;
+            margin-top: 0.8rem;
+            color: #c7e3f0;
+        }
+
+        .section-title {
+            font-size: 2.2rem;
+            font-weight: 650;
+            margin: 3rem 0 1.8rem 0;
+            position: relative;
+            display: inline-block;
+        }
+        .section-title:after {
+            content: '';
+            display: block;
+            width: 50%;
+            height: 5px;
+            background: #2e7c94;
+            border-radius: 1rem;
+            margin-top: 0.3rem;
+        }
+
+        .grid-2, .grid-3, .grid-4 {
+            display: grid;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+        .grid-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+        .card {
+            background: #ffffff;
+            border-radius: 2rem;
+            padding: 2rem 1.8rem;
+            box-shadow: 0 12px 24px -12px rgba(17, 48, 73, 0.12);
+            transition: all 0.2s;
+            border: 1px solid #e1ecf3;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 24px 36px -16px #1d4663;
+            border-color: #aad0e0;
+        }
+
+        .card h3 {
+            font-size: 1.8rem;
+            font-weight: 650;
+            color: #0f3b4f;
+            margin-bottom: 1rem;
+            border-bottom: 2px dashed #b7d5e3;
+            padding-bottom: 0.4rem;
+        }
+
+        .badge {
+            background: #d1e7f0;
+            color: #0f4b63;
+            font-weight: 600;
+            padding: 0.3rem 1.2rem;
+            border-radius: 3rem;
+            display: inline-block;
+            font-size: 0.85rem;
+            letter-spacing: 0.02rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .tech-tag {
+            background: #e9f2f9;
+            padding: 0.3rem 1.2rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #1c5068;
+            display: inline-block;
+            margin: 0.2rem 0.2rem;
+        }
+
+        .code-block {
+            background: #0a1a2c;
+            color: #d4f0ff;
+            padding: 1.2rem;
+            border-radius: 1.2rem;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            border-left: 6px solid #3cacc5;
+        }
+
+        .pill-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin: 0.8rem 0 1.2rem;
+        }
+
+        ul, .list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .list li {
+            margin-bottom: 0.6rem;
+            padding-left: 1.8rem;
+            position: relative;
+        }
+        .list li:before {
+            content: "▹";
+            color: #1b7f9c;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .archi-row {
+            display: flex;
+            flex-wrap: wrap;
+            background: #ecf5fa;
+            border-radius: 2rem;
+            padding: 1.8rem;
+            gap: 1rem;
+            justify-content: space-around;
+            border: 1px solid #bed9ea;
+            margin: 2rem 0;
+        }
+
+        .archi-item {
+            background: white;
+            border-radius: 2rem;
+            padding: 1rem 1.6rem;
+            font-weight: 600;
+            box-shadow: 0 6px 12px rgba(0,40,60,0.08);
+            border: 1px solid #a2c7db;
+        }
+
+        .comparison {
+            background: linear-gradient(145deg, #f2f9ff, #ecf6fc);
+            border-radius: 2.5rem;
+            padding: 2rem;
+            border: 1px solid #aacde0;
+        }
+
+        .footer {
+            background: #0b222f;
+            color: #bcd3e0;
+            border-radius: 3rem 3rem 1.5rem 1.5rem;
+            padding: 2.5rem;
+            text-align: center;
+            margin-top: 4rem;
+            border-bottom: 5px solid #3487a0;
+        }
+
+        hr {
+            border: none;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #3b97b0, transparent);
+            margin: 2.8rem 0;
+        }
+
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 2.3rem; }
+            .section-title { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <div class="container" style="padding-top: 1rem; padding-bottom: 1rem;">
+            <h1>⚙️ Microservice IA<br>Python 3 + FastAPI + PyMySQL</h1>
+            <div class="sub">Veille technologique · architectures data & intelligence artificielle</div>
+        </div>
+    </div>
+
+    <main class="container">
+        <!-- INTRODUCTION : écosystème et enjeux -->
+        <section class="intro-card" style="background: white; border-radius: 2.5rem; padding: 2rem; border: 1px solid #d1e2f0;">
+            <p style="font-size: 1.3rem; font-weight: 500; color: #10455b;">🔎 Pourquoi Python + FastAPI + PyMySQL pour l'IA ?</p>
+            <p>Les microservices spécialisés en IA nécessitent une stack <strong>performante, scalable et facile à maintenir</strong>. <span class="badge">Python 3</span> s'impose pour son écosystème IA/ML. <span class="badge">FastAPI</span> apporte la rapidité (asynchrone), la validation via Pydantic et la documentation automatique. <span class="badge">PyMySQL</span> connecte nativement aux bases MySQL, souvent utilisées pour stocker métadonnées, logs, profils utilisateurs ou résultats de modèles. L'ensemble permet de construire des <strong>agents AI multi-sources</strong> capables d'interagir avec des LLM, des bases de données et des APIs externes [citation:1].</p>
+        </section>
+
+        <!-- 1. ARCHITECTURE GÉNÉRIQUE D'UN MICROSERVICE IA -->
+        <h2 class="section-title">🧩 Architecture type</h2>
+        <div class="archi-row">
+            <span class="archi-item">📡 API Gateway (FastAPI)</span>
+            <span class="archi-item">🧠 Couche IA (LLM / modèles)</span>
+            <span class="archi-item">🗄️ Repository (PyMySQL / SQLAlchemy)</span>
+            <span class="archi-item">⚡ Modèle + inférence</span>
+            <span class="archi-item">📦 Base MySQL</span>
+        </div>
+        <p>Une architecture typique sépare : <strong>API frontale</strong> (routes, auth, validation), <strong>couche service</strong> (logique métier + intégration IA), <strong>couche persistance</strong> avec PyMySQL (requêtes SQL brutes ou via ORM) [citation:1][citation:2].</p>
+
+        <!-- 2. FASTAPI + PYMYSQL : connexion et couche DB -->
+        <div class="grid-2">
+            <div class="card">
+                <h3>🔌 Connexion MySQL avec PyMySQL</h3>
+                <p>Le driver <code>pymysql</code> permet une connexion native. Exemple de configuration [citation:5][citation:8] :</p>
+                <div class="code-block">
+                    import pymysql<br>
+                    from sqlalchemy import create_engine<br><br>
+                    DATABASE_URL = "mysql+pymysql://user:pass@localhost/mydb"<br>
+                    engine = create_engine(DATABASE_URL)
+                </div>
+                <p>En 12-factor app, la chaîne est lue depuis l'environnement [citation:5].</p>
+                <div class="pill-list">
+                    <span class="tech-tag">pymysql[rsa]</span>
+                    <span class="tech-tag">SQLAlchemy ORM</span>
+                    <span class="tech-tag">Alembic migrations</span>
+                </div>
+            </div>
+            <div class="card">
+                <h3>📁 Structure modulaire (clean architecture)</h3>
+                <p>Organisation recommandée pour un microservice IA [citation:2][citation:10] :</p>
+                <ul class="list">
+                    <li><code>models/</code> → définitions SQLAlchemy</li>
+                    <li><code>schemas/</code> → Pydantic (validation)</li>
+                    <li><code>routers/</code> → endpoints versionnés</li>
+                    <li><code>repositories/</code> → requêtes DB (PyMySQL ou SQLAlchemy)</li>
+                    <li><code>services/</code> → logique métier + appels IA (LLM, embeddings)</li>
+                    <li><code>db/</code> → engine & session</li>
+                </ul>
+                <p>✅ testable, évolutif, utilisé en production [citation:10].</p>
+            </div>
+        </div>
+
+        <!-- 3. INTÉGRATION DE L'IA (LLM, EMBEDDINGS) -->
+        <h2 class="section-title">🤖 Intégration de modèles d'IA</h2>
+        <div class="grid-3">
+            <div class="card">
+                <span class="badge">🧠 LLM local / API</span>
+                <h4>Patterns d'inférence</h4>
+                <ul class="list">
+                    <li><strong>Modèle chargé en mémoire</strong> (ex: transformers, pytorch) dans le même processus FastAPI (pattern 1) [citation:4].</li>
+                    <li><strong>Microservice dédié</strong> : API séparée pour l'IA (pattern 2) [citation:4].</li>
+                    <li><strong>Proxy vers API externe</strong> (Gemini, OpenAI, Claude) avec gestion clé et cache [citation:1][citation:3].</li>
+                </ul>
+                <p>FastAPI gère les requêtes asynchrones sans bloquer l'inférence [citation:9].</p>
+            </div>
+            <div class="card">
+                <span class="badge">📊 Exemple : agent multi-source</span>
+                <p>Un cas d'usage réel : <strong>upload de CSV</strong> → analyse du schéma par LLM → création dynamique de table MySQL → stockage des données → génération de requêtes SQL par LLM pour du charting [citation:1].</p>
+                <div class="code-block" style="font-size:0.8rem;">
+// Le LLM reçoit le schéma et retourne une requête SQL<br>
+// FastAPI exécute via PyMySQL et renvoie JSON
+                </div>
+            </div>
+            <div class="card">
+                <span class="badge">⚡ Performance</span>
+                <h4>Stratégies de scaling</h4>
+                <ul class="list">
+                    <li>Batch de requêtes (regroupement d'inférences).</li>
+                    <li>Cache Redis pour les résultats fréquents.</li>
+                    <li>File d'attente (Celery) pour tâches longues.</li>
+                </ul>
+                <p>PyMySQL peut être utilisé en pool de connexions [citation:2].</p>
+            </div>
+        </div>
+
+        <!-- 4. SÉCURITÉ, AUTH, RATE LIMITING -->
+        <div class="comparison">
+            <h3 style="color: #0c384b; margin-bottom: 1.2rem;">🔐 Sécurité & robustesse (production)</h3>
+            <div class="grid-3">
+                <div><span class="badge" style="background:#bcddec;">Bearer token / API Key</span> Authentification via <code>Authorization</code> header (comme OpenAI) [citation:9].</div>
+                <div><span class="badge" style="background:#bcddec;">Rate limiting</span> Limiter à X requêtes/minute par clé [citation:9].</div>
+                <div><span class="badge" style="background:#bcddec;">Validation Pydantic</span> Schémas stricts pour éviter les injections.</div>
+                <div><span class="badge" style="background:#bcddec;">SQL safe</span> Échappement via ORM ou paramètres PyMySQL.</div>
+                <div><span class="badge" style="background:#bcddec;">SSL / certificats</span> Pour connexions MySQL distantes [citation:2].</div>
+            </div>
+        </div>
+
+        <!-- 5. OUTILS ET ECOSYSTÈME (conteneurs, MLOps) -->
+        <h2 class="section-title">🐳 Déploiement & MLOps</h2>
+        <div class="grid-4">
+            <div class="card"><strong>🐳 Docker / Compose</strong> <br> Isolation du service + MySQL [citation:6].</div>
+            <div class="card"><strong>☸️ Kubernetes / Swarm</strong> <br> Orchestration pour scalabilité [citation:7].</div>
+            <div class="card"><strong>📈 Monitoring</strong> <br> Prometheus, logs structurés, tracing.</div>
+            <div class="card"><strong>🧪 Tests</strong> <br> Pytest + TestClient FastAPI, fixtures DB [citation:2][citation:9].</div>
+        </div>
+
+        <!-- 6. EXEMPLE CONCRET DE CODE (CRUD + IA) -->
+        <h2 class="section-title">📦 Exemple : microservice de classification avec stockage</h2>
+        <div class="grid-2">
+            <div class="card">
+                <h4>1. Modèle SQLAlchemy (models/user.py)</h4>
+                <div class="code-block">
+class User(Base):<br>    __tablename__ = "users"<br>    id = Column(Integer, primary_key=True)<br>    username = Column(String(50))<br>    api_calls = Column(Integer, default=0)
+                </div>
+                <h4>2. Route /v1/classify (extrait)</h4>
+                <div class="code-block">
+@app.post("/v1/classify")<br>def classify(image: bytes, db: Session = Depends(get_db),<br>            user: User = Depends(auth)):<br>    # appel modèle IA (ex: ResNet) [citation:9]<br>    label = model.predict(image)<br>    # enregistrement dans MySQL via PyMySQL<br>    user.api_calls += 1<br>    db.commit()<br>    return {"label": label}
+                </div>
+            </div>
+            <div class="card">
+                <h4>3. Utilisation de PyMySQL directe</h4>
+                <p>Pour des requêtes spécifiques, on peut utiliser le cursor [citation:8] :</p>
+                <div class="code-block">
+import pymysql<br><br>connection = pymysql.connect(<br>    host='localhost',<br>    user='root',<br>    password='***',<br>    database='ai_service'<br>)<br>with connection.cursor() as cursor:<br>    cursor.execute("SELECT * FROM requests WHERE user_id=%s", (uid,))<br>    result = cursor.fetchall()
+                </div>
+                <p>Idéal pour des logs ou métriques d'utilisation.</p>
+            </div>
+        </div>
+
+        <!-- 7. TENDANCES ET ÉVOLUTIONS (serverless, vecteurs) -->
+        <hr>
+        <section>
+            <h2 class="section-title">📈 Tendances 2025-2026</h2>
+            <div style="display: flex; flex-wrap: wrap; gap: 1.5rem;">
+                <div style="flex:1; min-width:200px; background: #deecf5; border-radius: 2rem; padding: 1.5rem;">
+                    <span class="badge" style="background: #347e96; color:white;">⚡ Serverless AI</span>
+                    <p>Fonctions éphémères avec FastAPI + Mangum pour AWS Lambda. La connexion MySQL gérée via pools externes.</p>
+                </div>
+                <div style="flex:1; min-width:200px; background: #deecf5; border-radius: 2rem; padding: 1.5rem;">
+                    <span class="badge" style="background: #347e96; color:white;">🧠 Embedding & vector search</span>
+                    <p>PyMySQL peut stocker des vecteurs (JSON ou colonnes dédiées) mais on lui préfère des bases vectorielles (Milvus, Qdrant) [citation:7].</p>
+                </div>
+                <div style="flex:1; min-width:200px; background: #deecf5; border-radius: 2rem; padding: 1.5rem;">
+                    <span class="badge" style="background: #347e96; color:white;">📊 SQL génératif</span>
+                    <p>Les LLM (ex: Gemini) produisent des requêtes SQL exécutées via PyMySQL après validation [citation:1].</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. AVANTAGES / DÉFIS -->
+        <div style="display: flex; flex-wrap: wrap; gap: 2rem; margin: 3rem 0;">
+            <div style="flex: 1; background: #c3e2ef; padding: 2rem; border-radius: 2.5rem;">
+                <h3 style="color:#144f63;">✅ Avantages</h3>
+                <ul class="list">
+                    <li>Performance (asynchrone, uvicorn)</li>
+                    <li>Typage fort (Pydantic) → robustesse</li>
+                    <li>Ecosystème Python IA mature</li>
+                    <li>ORM ou SQL brut avec PyMySQL</li>
+                    <li>Documentation Swagger automatique</li>
+                </ul>
+            </div>
+            <div style="flex: 1; background: #edd7cf; padding: 2rem; border-radius: 2.5rem;">
+                <h3 style="color:#9e4244;">⚠️ Défis</h3>
+                <ul class="list">
+                    <li>Hallucinations des LLM sur les requêtes [citation:1]</li>
+                    <li>Gestion des connexions MySQL en environnement serverless</li>
+                    <li>Temps d'inférence vs. synchronicité</li>
+                    <li>Sécurité : injection SQL via prompt</li>
+                    <li>Versioning des modèles et des schémas</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 9. PLATEFORMES & RESSOURCES -->
+        <div style="background: white; border-radius: 2rem; padding: 2rem; border:1px solid #b3d9ec; margin-bottom: 2rem;">
+            <h3>🧰 Projets de référence & plateformes</h3>
+            <div class="pill-list">
+                <span class="tech-tag">FastAPI CRUD + MySQL (GitHub) [citation:2]</span>
+                <span class="tech-tag">Kamiwaza (FastAPI + CockroachDB) [citation:7]</span>
+                <span class="tech-tag">AI microservice (Upwork) [citation:3]</span>
+                <span class="tech-tag">Module-3 (FastAPI + SQLite + Auth) [citation:9]</span>
+            </div>
+            <p>Ces exemples illustrent l'adoption de la stack en production, de l'upload de fichier avec création dynamique de tables [citation:1] au déploiement Kubernetes avec Traefik [citation:7].</p>
+        </div>
+
+        <hr>
+
+        <!-- CONCLUSION -->
+        <section style="background: #0e273b; color: white; border-radius: 3rem; padding: 2.5rem;">
+            <h2 style="font-size: 2.2rem; color: #cbeafe;">📌 Conclusion</h2>
+            <p style="font-size: 1.3rem; font-weight: 200;">Python 3 + FastAPI + PyMySQL constitue un socle moderne et modulaire pour développer des microservices intégrant de l'intelligence artificielle. La combinaison permet de servir des modèles (LLM, classifieurs, etc.) tout en conservant un stockage structuré (MySQL). La clarté de FastAPI, la maturité de PyMySQL et l'incroyable écosystème Python répondent aux exigences de scalabilité, de maintenabilité et d'évolutivité des architectures IA contemporaines [citation:4][citation:10].</p>
+            <div style="margin-top: 2rem; font-size: 1rem; opacity: 0.8;">veille technologique · 2025–2026 · microservice IA · #FastAPI #PyMySQL #Python3 #GenAI</div>
+        </section>
+
+        <div class="footer">
+            <p>🔍 Page de veille réalisée en HTML/CSS – synthèse d'articles, repos et cas concrets (agents multi-sources, classification, MLOps). <br>
+            <span style="opacity: 0.8;">sources : documentation Ubuntu [citation:5], GitHub projects [citation:2][citation:8][citation:9], devworks [citation:4], LinkedIn architectural patterns [citation:10]</span></p>
+        </div>
+    </main>
+</body>
+</html>
